@@ -16,14 +16,14 @@ def register(subparsers) -> None:
 
 def run(args: argparse.Namespace, store: Store) -> int:
     books = store.load()
-    if not books:
-        print("Your shelf is empty. Add a book with: shelf add TITLE AUTHOR")
-        return 0
     if args.status:
         books = [book for book in books if book.status == args.status]
         if not books:
             print(f"No books with status {args.status}.")
             return 0
+    elif not books:
+        print("Your shelf is empty. Add a book with: shelf add TITLE AUTHOR")
+        return 0
     for book in books:
         print(book)
     return 0

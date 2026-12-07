@@ -50,11 +50,20 @@ class ListCommandTest(ShelfTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "No books with status done.\n")
 
-    def test_list_rejects_an_unknown_status(self):
+    def test_list_status_on_an_empty_shelf_says_no_books_match(self):
+        result = self.shelf("list", "--status", "reading")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "No books with status reading.\n")
+
+    def test_list_rejects_an_unknown_status_and_lists_the_valid_ones(self):
         result = self.shelf("list", "--status", "lost")
 
         self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
         self.assertIn("invalid choice: 'lost'", result.stderr)
+        for status in ("to-read", "reading", "done"):
+            self.assertIn(status, result.stderr)
 
 
 class StartAndFinishCommandTest(ShelfTestCase):
